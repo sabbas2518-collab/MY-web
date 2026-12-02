@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Tags Agency Store</title>
+
+<script src="https://unpkg.com/pdf-lib@1.17.1/dist/pdf-lib.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+<script>
+  if (window.pdfjsLib) {
+    window.pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+  }
+</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/bwip-js@4.3.0/dist/bwip-js-min.js"></script>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><defs><linearGradient id='g' x1='0%25' y1='0%25' x2='100%25' y2='100%25'><stop offset='0%25' stop-color='%236366f1'/><stop offset='60%25' stop-color='%238b5cf6'/><stop offset='100%25' stop-color='%23ec4899'/></linearGradient></defs><rect width='100' height='100' rx='24' fill='url(%23g)'/><path d='M35 25h25l15 15v35a5 5 0 0 1-5 5H35a5 5 0 0 1-5-5V30a5 5 0 0 1 5-5z' fill='none' stroke='%23fff' stroke-width='5' stroke-linejoin='round'/><path d='M60 25v15h15' fill='none' stroke='%23fff' stroke-width='5' stroke-linejoin='round'/><path d='M40 65c5-10 10-15 15-10s10 5 15 0' fill='none' stroke='%23fff' stroke-width='5' stroke-linecap='round' stroke-linejoin='round'/></svg>">
+
+<style>.login-screen{z-index:99999;background:#f6f7fb;justify-content:center;align-items:center;display:flex;position:fixed;inset:0}.login-box{text-align:center;background:#fff;border:1px solid #e2e8f0;border-radius:22px;width:100%;max-width:400px;padding:40px;box-shadow:0 24px 60px #0000001a}.login-box h2{color:#0f172a;margin-bottom:8px;font-size:1.5rem}.login-box .input{text-align:center;padding:12px;font-size:.95rem}</style>
+  <script type="module" crossorigin src="/assets/main-x7BmdL9Q.js"></script>
+  <link rel="stylesheet" crossorigin href="/assets/main-D8xgEa5H.css">
+</head>
+<body>
+
+<div id="loginScreen" class="login-screen" style="display: none;">
+  <div class="login-box">
+    <div class="brand-icon" style="margin: 0 auto 20px; width: 60px; height: 60px; font-size: 1.5rem; box-shadow: 0 8px 20px rgba(99, 102, 241, .35);"><i class="fas fa-file-signature"></i></div>
+    <h2>Welcome Back</h2>
+    <form id="loginForm" autocomplete="off">
+      <input type="email" id="loginUser" class="input" placeholder="Email Address" required style="margin-bottom: 12px;" autocomplete="off">
+      <input type="password" id="loginPass" class="input" placeholder="Password" required autocomplete="new-password">
+      <div id="loginError" class="hint" style="color: #e11d48; display: none; margin-top: 12px; font-weight: 600;">Invalid credentials.</div>
+      <button type="submit" class="btn btn-primary" style="margin-top: 24px; width: 100%;">Sign In</button>
+    </form>
+  </div>
+</div>
+
+<div id="app-root"></div>
+
+</body>
+</html>

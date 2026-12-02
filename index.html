@@ -1,0 +1,537 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Tags Agency Store</title>
+
+<script src="https://unpkg.com/pdf-lib@1.17.1/dist/pdf-lib.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+<script>
+  if (window.pdfjsLib) {
+    window.pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+  }
+</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/bwip-js@4.3.0/dist/bwip-js-min.js"></script>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><defs><linearGradient id='g' x1='0%25' y1='0%25' x2='100%25' y2='100%25'><stop offset='0%25' stop-color='%236366f1'/><stop offset='60%25' stop-color='%238b5cf6'/><stop offset='100%25' stop-color='%23ec4899'/></linearGradient></defs><rect width='100' height='100' rx='24' fill='url(%23g)'/><path d='M35 25h25l15 15v35a5 5 0 0 1-5 5H35a5 5 0 0 1-5-5V30a5 5 0 0 1 5-5z' fill='none' stroke='%23fff' stroke-width='5' stroke-linejoin='round'/><path d='M60 25v15h15' fill='none' stroke='%23fff' stroke-width='5' stroke-linejoin='round'/><path d='M40 65c5-10 10-15 15-10s10 5 15 0' fill='none' stroke='%23fff' stroke-width='5' stroke-linecap='round' stroke-linejoin='round'/></svg>">
+
+<link rel="stylesheet" href="css/main.css" />
+<style>
+  .login-screen { position: fixed; inset: 0; z-index: 99999; background: #f6f7fb; display: flex; align-items: center; justify-content: center; }
+  .login-box { background: #ffffff; padding: 40px; border-radius: 22px; box-shadow: 0 24px 60px rgba(0,0,0,0.1); border: 1px solid #e2e8f0; width: 100%; max-width: 400px; text-align: center; }
+  .login-box h2 { font-size: 1.5rem; color: #0f172a; margin-bottom: 8px; }
+  .login-box .input { text-align: center; font-size: 0.95rem; padding: 12px; }
+</style>
+</head>
+<body>
+
+<div id="loginScreen" class="login-screen" style="display: none;">
+  <div class="login-box">
+    <div class="brand-icon" style="margin: 0 auto 20px; width: 60px; height: 60px; font-size: 1.5rem; box-shadow: 0 8px 20px rgba(99, 102, 241, .35);"><i class="fas fa-file-signature"></i></div>
+    <h2>Welcome Back</h2>
+    <form id="loginForm" autocomplete="off">
+      <input type="email" id="loginUser" class="input" placeholder="Email Address" required style="margin-bottom: 12px;" autocomplete="off">
+      <input type="password" id="loginPass" class="input" placeholder="Password" required autocomplete="new-password">
+      <div id="loginError" class="hint" style="color: #e11d48; display: none; margin-top: 12px; font-weight: 600;">Invalid credentials.</div>
+      <button type="submit" class="btn btn-primary" style="margin-top: 24px; width: 100%;">Sign In</button>
+    </form>
+  </div>
+</div>
+
+<div class="app" style="display: none;">
+  <header class="topbar" style="position: relative; justify-content: center;">
+    <div style="position: absolute; left: 22px; top: 50%; transform: translateY(-50%);">
+      <button id="backToChatBtn" class="btn btn-soft btn-sm" style="display: none;">
+        <i class="fas fa-arrow-left"></i> Back to Chat
+      </button>
+    </div>
+    
+    <div class="brand">
+      <div class="brand-icon"><i class="fas fa-file-signature"></i></div>
+      <div class="brand-text">
+        <div class="brand-title">Tags Agency Store</div>
+        <div class="brand-sub">Create thousands</div>
+      </div>
+    </div>
+
+    <!-- SESSION COUNTDOWN TIMER -->
+    <div style="position: absolute; right: 22px; top: 50%; transform: translateY(-50%);">
+      <div id="sessionCountdown" class="header-timer-pill">
+        <i class="fas fa-clock"></i> Auto-logout: --:--:--
+      </div>
+    </div>
+
+    <div style="display:none;">
+      <button id="tabBtnMap" class="tab active" data-tab="map"></button>
+      <button id="tabBtnFill" class="tab" data-tab="fill"></button>
+    </div>
+  </header>
+
+  <!-- MAP PANEL -->
+  <div id="panel-map" class="panel active">
+    <div class="layout full-chat-mode" id="mapLayout">
+      
+      <aside class="sidebar" style="padding:0; background: transparent; border:none; box-shadow:none;">
+        <div class="chat-sidebar" id="mapChatSidebar">
+          <div class="chat-header">
+            <div class="chat-avatar"><i class="fas fa-robot"></i></div>
+            <div>
+              <div style="font-weight:700; font-size:0.9rem;">Mapper Assistant</div>
+              <div style="font-size:0.75rem; color:#10b981;"><i class="fas fa-circle" style="font-size:0.5rem;"></i> Online</div>
+            </div>
+            <button id="resetMapChatBtn" class="btn btn-soft btn-sm" style="margin-left:auto;" title="Reset Chat"><i class="fas fa-rotate-left"></i></button>
+          </div>
+          <div id="chatMessages" class="chat-messages"></div>
+          <div class="chat-input-area">
+            <input type="text" id="chatInput" class="chat-input" placeholder="Type a message...">
+            <button id="chatSendBtn" class="chat-send"><i class="fas fa-paper-plane"></i></button>
+          </div>
+        </div>
+
+        <div class="chat-sidebar" id="propertiesPanel" style="display: none; background: #fff; border: 1px solid var(--border);">
+          <div class="chat-header" style="background: var(--surface-2); border-bottom: 1px solid var(--border);">
+            <div class="chat-avatar" style="background: var(--amber);"><i class="fas fa-pen-nib"></i></div>
+            <div>
+              <div style="font-weight:700; font-size:0.9rem;">Field Properties</div>
+              <div style="font-size:0.75rem; color:var(--muted);" id="propFieldType">TEXT</div>
+            </div>
+            <button id="closePropertiesBtn" class="btn btn-soft btn-sm" style="margin-left:auto; color: var(--rose);"><i class="fas fa-xmark"></i> Close</button>
+          </div>
+          
+          <div class="modal-body" style="padding: 16px; overflow-y: auto; flex: 1;">
+            <section id="fmSectionName" class="fm-section">
+              <label class="fm-label">Field name</label>
+              <input type="text" id="fmName" class="input" placeholder="e.g. customer_name">
+              <div class="fm-row" style="margin-top:14px;">
+                <div class="fm-col"><label class="fm-label">Type</label><select id="fmType" class="input"><option value="text">📝 Text</option><option value="image">🖼️ Image</option><option value="barcode">📊 Barcode</option><option value="qr">🔳 QR</option><option value="pdf417">📋 PDF417</option><option value="created-date">🕒 Date</option></select></div>
+              </div>
+            </section>
+            
+            <section id="fmSectionText" class="fm-section">
+              <label class="fm-label">Own Excel columns</label>
+              <div class="fm-column-picker-row">
+                <input type="text" id="fmColumns" class="input" placeholder="e.g. __TRACKING__, from_name">
+                <select id="fmColumnPicker" class="input fm-col-picker"><option value="">+ Add column…</option></select>
+              </div>
+              <div class="fm-hint fm-col-hint"></div>
+            </section>
+            
+            <section id="fmSectionGeometry" class="fm-section">
+              <label class="fm-label">Position (mm)</label>
+              <div class="fm-row">
+                <div class="fm-col"><label class="fm-label">X</label><input type="number" id="fmX" class="input" step="0.1"></div>
+                <div class="fm-col"><label class="fm-label">Y</label><input type="number" id="fmY" class="input" step="0.1"></div>
+              </div>
+              
+              <label class="fm-label" style="margin-top:14px;">Size (mm)</label>
+              <div class="fm-row" style="margin-bottom: 8px;">
+                <div class="fm-col"><select id="fmSizePreset" class="input"><option value="">-- Presets --</option><option value="101.6,152.4">4x6 inch</option><option value="101.6,101.6">4x4 inch</option><option value="152.4,101.6">6x4 inch</option><option value="50.8,25.4">2x1 inch</option></select></div>
+              </div>
+              <div class="fm-row">
+                <div class="fm-col"><label class="fm-label">Width</label><input type="number" id="fmWidthMm" class="input" step="0.1"></div>
+                <div class="fm-col"><label class="fm-label">Height</label><input type="number" id="fmHeightMm" class="input" step="0.1"></div>
+              </div>
+              
+              <div class="fm-row" style="margin-top:14px;">
+                <div class="fm-col"><label class="fm-label">Alignment</label><select id="fmAlign" class="input"><option value="left">Left</option><option value="center">Center</option><option value="right">Right</option></select></div>
+                <div class="fm-col"><label class="fm-label">Font Size</label><input type="number" id="fmFontSize" class="input" min="4" max="72" step="0.5"></div>
+              </div>
+
+              <div class="fm-row" style="margin-top:12px;">
+                <label class="fm-checkbox" style="margin-top:0; flex:1;"><input type="checkbox" id="fmBold"><span><i class="fas fa-bold"></i> Bold</span></label>
+                <label class="fm-checkbox" style="margin-top:0; flex:1;"><input type="checkbox" id="fmItalic"><span><i class="fas fa-italic"></i> Italic</span></label>
+                <label class="fm-checkbox" style="margin-top:0; flex:1;"><input type="checkbox" id="fmUnderline"><span><i class="fas fa-underline"></i> Underline</span></label>
+              </div>
+
+              <label class="fm-label" style="margin-top:20px;">Layers (Z-Order)</label>
+              <div class="fm-row">
+                <button id="fmBringFront" class="btn btn-soft btn-sm" style="flex:1;"><i class="fas fa-layer-group"></i> Bring to Front</button>
+                <button id="fmSendBack" class="btn btn-soft btn-sm" style="flex:1;"><i class="fas fa-layer-group" style="transform: scaleY(-1);"></i> Send to Back</button>
+              </div>
+            </section>
+            
+            <section id="fmSectionAffix" class="fm-section">
+              <div class="fm-row" style="margin-top:14px;">
+                <div class="fm-col"><label class="fm-label">Prefix</label><input type="text" id="fmPrefix" class="input"></div>
+                <div class="fm-col"><label class="fm-label">Suffix</label><input type="text" id="fmSuffix" class="input"></div>
+              </div>
+              <label class="fm-checkbox" style="margin-top:12px;"><input type="checkbox" id="fmStripComma"><span><i class="fas fa-eraser"></i> Strip commas</span></label>
+              <label class="fm-checkbox" style="margin-top:8px;"><input type="checkbox" id="fmOnlyDigits"><span><i class="fas fa-hashtag"></i> Only digits</span></label>
+            </section>
+          </div>
+        </div>
+
+      </aside>
+
+      <main class="main" id="mapMainArea">
+        <div class="main-toolbar">
+          <div class="pill-group">
+            <button id="undoBtn" class="pill-icon" title="Undo (Ctrl+Z)" disabled><i class="fas fa-undo"></i></button>
+            <button id="redoBtn" class="pill-icon" title="Redo (Ctrl+Y)" disabled><i class="fas fa-redo"></i></button>
+          </div>
+
+          <div class="pill-group">
+            <button id="prevPage" class="pill-icon" disabled><i class="fas fa-chevron-left"></i></button>
+            <span class="pill-label">Page <b id="currentPage">1</b> / <b id="totalPages">1</b></span>
+            <button id="nextPage" class="pill-icon" disabled><i class="fas fa-chevron-right"></i></button>
+          </div>
+          
+          <div class="pill-group custom-dropdown" id="fieldQuickSelectGroup" style="display:none; position:relative;">
+            <button id="fieldQuickSelectBtn" class="pill-select" style="display:flex; align-items:center; gap:6px; background:none; border:none; cursor:pointer; font-weight:600;">
+              <i class="fas fa-crosshairs"></i> Fields <i class="fas fa-caret-down"></i>
+            </button>
+            <div id="fieldQuickSelectMenu" style="display:none; position:absolute; top:100%; left:0; margin-top:4px; background:white; border:1px solid #e2e8f0; border-radius:8px; box-shadow:0 4px 12px rgba(0,0,0,0.1); z-index:1000; min-width:220px; max-height:300px; overflow-y:auto;"></div>
+          </div>
+
+          <div class="pill-group">
+            <label style="display:inline-flex; align-items:center; gap:6px; padding: 0 8px; font-size:.78rem; color: var(--text-2); cursor:pointer;">
+              <input type="checkbox" id="gridSnapToggle">
+              <span>Grid</span>
+            </label>
+            <select id="gridSizeSelect" class="pill-select" style="width:auto;">
+              <option value="0">off</option>
+              <option value="1">1 mm</option>
+              <option value="2">2 mm</option>
+              <option value="5">5 mm</option>
+              <option value="10">10 mm</option>
+            </select>
+          </div>
+
+          <div class="pill-group">
+            <button id="zoomOutBtn" class="pill-icon"><i class="fas fa-magnifying-glass-minus"></i></button>
+            <span id="zoomLabel" class="pill-label mono">150%</span>
+            <button id="zoomInBtn" class="pill-icon"><i class="fas fa-magnifying-glass-plus"></i></button>
+            <button id="zoomResetBtn" class="pill-icon"><i class="fas fa-compress"></i></button>
+            <select id="zoomSelect" class="pill-select">
+              <option value="0.5">50%</option><option value="0.75">75%</option><option value="1">100%</option><option value="1.25">125%</option><option value="1.5" selected>150%</option><option value="2">200%</option><option value="3">300%</option><option value="4">400%</option>
+            </select>
+          </div>
+          <span id="pageInfo" class="badge badge-soft">No PDF</span>
+          
+          <button id="openHtmlEditorBtn" class="btn btn-soft btn-sm" style="margin-left: 10px; display: none;">
+            <i class="fas fa-code"></i> HTML Slip/Manifest
+          </button>
+
+          <div style="display:none;">
+             <select id="templateRegistrySelect"><option value="">— Templates —</option></select>
+             <button id="saveTemplateBtn" disabled></button>
+             <button id="updateTemplateBtn" disabled></button>
+             <button id="removeTemplateBtn" disabled></button>
+             <button id="shipOpenSettings"></button>
+             <button id="openUserModalBtn"></button>
+             <button id="openAssignTrackingBtn"></button>
+          </div>
+        </div>
+        
+        <div class="canvas-stage">
+          <div id="canvasArea">
+            <div class="empty-state">
+              <div class="empty-icon"><i class="fas fa-file-pdf"></i></div>
+              <div class="empty-title">No PDF loaded</div>
+              <div class="empty-sub">Upload a PDF using the chat assistant to start mapping</div>
+            </div>
+          </div>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <!-- FILL / CREATE PANEL -->
+  <div id="panel-fill" class="panel">
+    <div class="layout">
+      <aside class="sidebar" style="padding:0; background: transparent; border:none; box-shadow:none;">
+        
+        <div class="chat-sidebar" id="fillChatSidebar">
+          <div class="chat-header">
+            <div class="chat-avatar"><i class="fas fa-robot"></i></div>
+            <div>
+              <div style="font-weight:700; font-size:0.9rem;">Create Assistant</div>
+              <div style="font-size:0.75rem; color:#10b981;"><i class="fas fa-circle" style="font-size:0.5rem;"></i> Online</div>
+            </div>
+            <button id="resetFillChatBtn" class="btn btn-soft btn-sm" style="margin-left:auto;" title="Reset Chat"><i class="fas fa-rotate-left"></i></button>
+          </div>
+          <div id="fillChatMessages" class="chat-messages"></div>
+          <div class="chat-input-area">
+            <input type="text" id="fillChatInput" class="chat-input" placeholder="Type or paste (Enter to send)...">
+            <button id="fillChatSendBtn" class="chat-send"><i class="fas fa-paper-plane"></i></button>
+          </div>
+        </div>
+
+        <div class="chat-sidebar" id="trackingPanel" style="display: none; background: #fff; border: 1px solid var(--border);">
+          <div class="chat-header" style="background: var(--surface-2); border-bottom: 1px solid var(--border);">
+            <div class="chat-avatar" style="background: var(--primary);"><i class="fas fa-truck-fast"></i></div>
+            <div>
+              <div style="font-weight:700; font-size:0.9rem;">Manage Trackings</div>
+              <div style="font-size:0.75rem; color:var(--muted);" id="trackingPanelCount">0 Total</div>
+            </div>
+            <button id="closeTrackingPanelBtn" class="btn btn-soft btn-sm" style="margin-left:auto; color: var(--rose);"><i class="fas fa-xmark"></i> Close</button>
+          </div>
+          
+          <div style="display:flex; gap:8px; padding: 12px 16px; background: var(--surface-2); border-bottom: 1px solid var(--border-soft);">
+            <label class="btn btn-soft btn-sm" for="modalTrackingUpload" style="flex:1; margin:0; cursor:pointer;">
+              <i class="fas fa-upload"></i> Upload
+            </label>
+            <input type="file" id="modalTrackingUpload" accept=".xlsx, .xls, .csv" style="display:none;">
+            <button id="modalTrackingRemoveUsed" class="btn btn-soft btn-sm" style="flex:1; color:var(--rose);"><i class="fas fa-trash-can"></i> Clear Used</button>
+            <button id="modalTrackingMarkUnused" class="btn btn-soft btn-sm" style="flex:1;"><i class="fas fa-rotate-left"></i> Unmark</button>
+          </div>
+
+          <div style="display: flex; border-bottom: 1px solid var(--border-soft); background: var(--surface-2);">
+            <button id="tabActiveTrackings" class="btn btn-ghost" style="flex: 1; border-radius: 0; border-bottom: 2px solid var(--primary); color: var(--primary);">Active Pool</button>
+            <button id="tabHistoryTrackings" class="btn btn-ghost" style="flex: 1; border-radius: 0;">History</button>
+          </div>
+          
+          <div id="trackingSearchWrap" style="padding: 12px 16px; border-bottom: 1px solid var(--border-soft); background: var(--surface-2);">
+            <input type="text" id="trackingSearchInput" class="input" placeholder="Search tracking number...">
+          </div>
+          
+          <div id="trackingManageList" style="flex: 1; overflow-y: auto; padding: 10px 16px;"></div>
+        </div>
+
+      </aside>
+
+      <main class="main" style="background: #e2e8f0; position: relative; overflow: hidden;">
+        
+        <div class="main-toolbar" style="background: white; border-bottom: 1px solid var(--border); z-index: 10; box-shadow: 0 2px 10px rgba(0,0,0,0.05);">
+          <div class="headline">
+            <i class="fas fa-layer-group" style="color:#6366f1;"></i>
+            <span id="studioTemplateName">No Template Selected</span>
+          </div>
+          
+          <div style="display:flex; gap:16px; margin-left:auto; align-items:center;">
+            
+            <div class="status-bar-group">
+              <div id="networkStatusBadge" class="status-pill pill-network online">
+                <div class="dot"></div>
+                <span id="networkText">Online</span>
+              </div>
+              <div class="status-pill pill-rows" id="studioRowCount">
+                <i class="fas fa-layer-group"></i> 0 Rows
+              </div>
+              <div class="status-pill pill-trackings danger" id="trackingStatsBadge" title="Available Trackings">
+                <i class="fas fa-truck-fast"></i> 0 Available
+              </div>
+            </div>
+
+            <div id="trackingSeriesTopWrap" style="display:none; align-items:center; gap:6px;">
+              <i class="fas fa-box" style="color:var(--primary);"></i> 
+              <select id="trackingSeriesSelect" class="input" style="width:80px; padding:4px; height:28px; border-radius:6px; font-weight:600;"></select>
+            </div>
+            
+            <label class="toggle-switch">
+              <input type="checkbox" id="chkGenerateManifest">
+              <span class="toggle-slider"></span>
+              <span class="toggle-label">Generate Manifest</span>
+            </label>
+
+          </div>
+        </div>
+
+        <div class="canvas-stage" id="createStage" style="padding: 40px; background: repeating-conic-gradient(#f1f5f9 0 25%, #f8fafc 0 50%) 0 0/24px 24px; display: flex; align-items: center; justify-content: center; overflow: auto;">
+          
+          <div id="stageEmpty" class="empty-state" style="background: white; padding: 40px; border-radius: 16px; box-shadow: var(--shadow-sm); border: 1px solid var(--border-soft);">
+            <div class="empty-icon accent" style="width: 80px; height: 80px; font-size: 2rem;"><i class="fas fa-file-signature"></i></div>
+            <div class="empty-title" style="font-size: 1.2rem; margin-top: 10px;">Select a Template</div>
+            <div class="empty-sub">Use the chat on the left to pick a template. Once selected, a live preview will appear here.</div>
+          </div>
+
+          <div id="stagePreview" style="display: none; position: relative; margin: auto; box-shadow: 0 20px 50px rgba(0,0,0,0.15); background: white; border-radius: 4px;">
+            <canvas id="previewCanvas"></canvas>
+            <div id="previewOverlay" style="position: absolute; inset: 0; pointer-events: none;"></div>
+            <div style="position: absolute; top: -14px; right: -14px; background: linear-gradient(135deg, var(--primary), var(--primary-dark)); color: white; padding: 8px 16px; border-radius: 30px; font-weight: 800; font-size: 0.8rem; box-shadow: 0 6px 16px rgba(99,102,241,0.4); z-index: 10; display: flex; align-items: center; gap: 6px;">
+              <i class="fas fa-eye"></i> Live Preview (Row 1)
+            </div>
+          </div>
+
+          <div id="stageProcessing" style="display: none; width: 100%; max-width: 600px; background: white; padding: 40px; border-radius: 20px; box-shadow: var(--shadow-lg); text-align: center;">
+            <div class="empty-icon" style="margin: 0 auto 20px; width: 80px; height: 80px; font-size: 2rem; background: linear-gradient(135deg, #eef2ff, #e0e7ff); color: var(--primary); animation: pulse 2s infinite;"><i class="fas fa-cogs fa-spin"></i></div>
+            <h2 style="font-size: 1.4rem; font-weight: 800; color: var(--text); margin-bottom: 8px;">Generating Labels...</h2>
+            <p style="color: var(--muted); font-size: 0.9rem; margin-bottom: 24px;" id="processingStatusText">Preparing data and fetching zones...</p>
+            
+            <div class="progress-bar" style="height: 12px; border-radius: 999px; background: var(--surface-2); overflow: hidden; margin-bottom: 16px;">
+              <div id="studioProgressBar" style="height: 100%; background: linear-gradient(90deg, #6366f1, #10b981); width: 0%; transition: width 0.3s ease;"></div>
+            </div>
+            
+            <div id="studioLog" style="height: 120px; overflow-y: auto; text-align: left; font-family: monospace; font-size: 0.75rem; color: var(--muted); background: var(--surface-2); padding: 12px; border-radius: 8px; border: 1px solid var(--border-soft); display: flex; flex-direction: column; gap: 4px;">
+              <div>Initializing batch...</div>
+            </div>
+          </div>
+
+          <div id="stageDownloads" style="display: none; width: 100%; max-width: 500px; background: white; padding: 40px; border-radius: 20px; box-shadow: var(--shadow-lg); text-align: center;">
+            <div class="empty-icon accent" style="margin: 0 auto 20px; width: 80px; height: 80px; font-size: 2.5rem; background: linear-gradient(135deg, #ecfdf5, #d1fae5); color: var(--emerald);"><i class="fas fa-check-circle"></i></div>
+            <h2 style="font-size: 1.5rem; font-weight: 800; color: var(--text); margin-bottom: 8px;">Batch Complete!</h2>
+            <p style="color: var(--muted); font-size: 0.95rem; margin-bottom: 30px;" id="downloadSummaryText">Your files are ready.</p>
+            
+            <div style="display: flex; flex-direction: column; gap: 12px;">
+              <button id="dlZipBtn" class="btn btn-primary" style="padding: 16px; font-size: 1rem;">
+                <i class="fas fa-file-archive"></i> Download ZIP
+              </button>
+              
+              <div style="display: flex; gap: 12px;">
+                <button id="dlPdfBtn" class="btn btn-soft" style="flex: 1; padding: 12px;">
+                  <i class="fas fa-file-pdf"></i> Merged Labels
+                </button>
+                <button id="dlSlipsBtn" class="btn btn-soft" style="flex: 1; padding: 12px; display: none;">
+                  <i class="fas fa-file-invoice"></i> Merged Slips
+                </button>
+                <button id="dlManifestBtn" class="btn btn-soft" style="flex: 1; padding: 12px; display: none;">
+                  <i class="fas fa-list"></i> Manifest
+                </button>
+              </div>
+              
+              <div style="display: flex; gap: 12px;">
+                <button id="dlExcelBtn" class="btn btn-soft" style="flex: 1; padding: 12px;">
+                  <i class="fas fa-file-excel"></i> Excel Data
+                </button>
+              </div>
+
+              <button id="startNewBatchBtn" class="btn btn-ghost" style="margin-top: 10px;">
+                <i class="fas fa-rotate-left"></i> Start New Batch
+              </button>
+            </div>
+          </div>
+
+        </div>
+      </main>
+    </div>
+  </div>
+</div>
+
+<!-- HIDDEN ELEMENTS -->
+<input type="file" id="pdfUploadMap" accept=".pdf" style="display:none;" />
+<input type="file" id="excelUploadMap" accept=".xlsx, .xls, .csv" multiple style="display:none;" />
+<input type="file" id="trackingExcelUpload" accept=".xlsx, .xls, .csv" style="display:none;" />
+<input type="file" id="fillCsvUpload" accept=".csv,text/csv" style="display:none;" />
+<input type="file" id="templateUpload" accept=".json" style="display:none;" />
+
+<select id="fillTemplateSelect" style="display:none;"></select>
+<div id="trackingSeriesWrap" style="display:none;"></div>
+<div id="trackingPoolInfo" style="display:none;"></div>
+<div id="trackingPoolProgress" style="display:none;"></div>
+<button id="trackingPoolManage" style="display:none;"></button>
+<button id="trackingPoolReset" style="display:none;"></button>
+<button id="trackingUndoBatch" style="display:none;"></button>
+<div id="columnRulesList" style="display:none;"></div>
+<div id="csvSummary" style="display:none;"></div>
+<div id="shipProgress" style="display:none;"><div id="shipProgressFill"></div><div id="shipProgressText"></div></div>
+<div id="shipLog" style="display:none;"></div>
+<button id="shipProcessBtn" style="display:none;"></button>
+<div id="fillInfo" style="display:none;"></div>
+<select id="fillFileNamingCol" style="display:none;"></select>
+<button id="fillGenerateBtn" style="display:none;"></button>
+<input type="number" id="fillRowIndex" value="0" style="display:none;">
+<button id="fillPreviewBtn" style="display:none;"></button>
+<div id="fillStatus" style="display:none;"></div>
+<button id="fillResetBtn" style="display:none;"></button>
+<div id="manualTrackingInput" style="display:none;"></div>
+<button id="btnAddManualTracking" style="display:none;"></button>
+<div id="pdfMapStatus" style="display:none;"></div>
+<div id="excelMapStatus" style="display:none;"></div>
+<div id="mapStatus" style="display:none;"></div>
+<input type="checkbox" id="chkMergePdfs" style="display:none;">
+
+<!-- MODALS -->
+<div id="userModal" class="modal hidden">
+  <div class="modal-backdrop" data-user-close></div>
+  <div class="modal-panel" style="width: min(500px, 95vw); height: 80vh; display: flex; flex-direction: column;">
+    <div class="modal-header"><h2>User Accounts</h2><button class="icon-btn" data-user-close><i class="fas fa-xmark"></i></button></div>
+    <div class="modal-body" style="display: flex; flex-direction: column; gap: 16px;">
+      <div style="background: var(--surface-2); padding: 16px; border-radius: 8px; border: 1px solid var(--border);">
+        <h3 style="font-size: 0.9rem; margin-bottom: 12px;">Create New Account</h3>
+        <div class="fm-row">
+          <div class="fm-col"><input type="text" id="newUsername" class="input" placeholder="Username"></div>
+          <div class="fm-col"><input type="text" id="newPassword" class="input" placeholder="Password"></div>
+          <div class="fm-col"><select id="newRole" class="input"><option value="user">User</option><option value="admin">Admin</option></select></div>
+        </div>
+        <button id="createUserBtn" class="btn btn-primary btn-sm" style="margin-top: 12px; width: 100%;">Create Account</button>
+      </div>
+      <h3 style="font-size: 0.9rem;">Existing Users</h3>
+      <div id="userList" style="flex: 1; overflow-y: auto; border: 1px solid var(--border); border-radius: 8px; padding: 10px;"></div>
+    </div>
+  </div>
+</div>
+
+<div id="assignTrackingModal" class="modal hidden">
+  <div class="modal-backdrop" data-assign-close></div>
+  <div class="modal-panel" style="width: min(500px, 95vw);">
+    <div class="modal-header"><h2>Assign Trackings to User</h2><button class="icon-btn" data-assign-close><i class="fas fa-xmark"></i></button></div>
+    <div class="modal-body">
+      <label class="fm-label">Select User</label>
+      <select id="assignTrackingUser" class="input" style="margin-bottom: 16px;"></select>
+      
+      <label class="fm-label">Upload Tracking Excel/CSV</label>
+      <label class="file-btn" for="assignTrackingFile" style="margin-bottom: 0;">
+        <i class="fas fa-file-excel"></i> <span id="assignFileLabel">Choose File...</span>
+      </label>
+      <input type="file" id="assignTrackingFile" accept=".xlsx, .xls, .csv">
+      <div class="fm-hint" style="margin-top: 8px;">These trackings will be merged into the user's existing pool without deleting their old ones.</div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-soft" data-assign-close>Cancel</button>
+      <button id="btnSubmitAssign" class="btn btn-primary" style="width:auto;" disabled>Assign</button>
+    </div>
+  </div>
+</div>
+
+<div id="shipSettingsModal" class="modal hidden">
+  <div class="modal-backdrop" data-ship-close></div>
+  <div class="modal-panel">
+    <div class="modal-header"><h2>API Settings</h2><button class="icon-btn" data-ship-close><i class="fas fa-xmark"></i></button></div>
+    <div class="modal-body">
+      <label class="fm-label">ShipStation API Key</label>
+      <input type="password" id="shipShipStationKey" class="input">
+      <label class="fm-label" style="margin-top:12px;">Proxy URL</label>
+      <input type="text" id="shipProxyUrl" class="input">
+      <div class="fm-hint">Required to bypass CORS for ShipStation zone lookups.</div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-soft" data-ship-close>Cancel</button>
+      <button id="shipSaveSettings" class="btn btn-primary" style="width:auto;">Save</button>
+    </div>
+  </div>
+</div>
+
+<!-- HTML SPLIT EDITOR MODAL -->
+<div id="htmlEditorModal" class="modal hidden" style="z-index: 10000;">
+  <div class="modal-backdrop" data-html-close></div>
+  <div class="modal-panel" style="width: 98vw; height: 95vh; max-width: none; display: flex; flex-direction: column;">
+    
+    <div class="modal-header" style="display: flex; justify-content: space-between; align-items: center;">
+      <div style="display: flex; gap: 12px; align-items: center;">
+        <h2 style="margin: 0;"><i class="fas fa-code" style="color: var(--primary);"></i> HTML Designer</h2>
+        <select id="htmlEditorTarget" class="input" style="width: 250px; height: 34px; padding: 4px;">
+          <option value="slip">Edit Addon Slip</option>
+          <option value="manifest">Edit Manifest Grid</option>
+        </select>
+        <button id="saveHtmlBtn" class="btn btn-primary btn-sm">Save HTML</button>
+      </div>
+      <div>
+        <span class="hint" style="margin-right: 15px;">Use <code>{{column_name}}</code> for data. Use <code>{{#items}}...{{/items}}</code> for Manifest loops.</span>
+        <button class="icon-btn" data-html-close><i class="fas fa-xmark"></i></button>
+      </div>
+    </div>
+
+    <div class="modal-body" style="flex: 1; display: flex; gap: 16px; padding: 16px; overflow: hidden; background: #e2e8f0;">
+      <div style="flex: 1; display: flex; flex-direction: column; background: #1e293b; border-radius: 8px; overflow: hidden; box-shadow: var(--shadow-md);">
+        <div style="padding: 8px 12px; background: #0f172a; color: #94a3b8; font-size: 0.8rem; font-family: monospace; border-bottom: 1px solid #334155;">
+          template.html
+        </div>
+        <textarea id="htmlCodeArea" style="flex: 1; width: 100%; padding: 16px; background: transparent; color: #e2e8f0; font-family: monospace; font-size: 0.9rem; line-height: 1.5; border: none; outline: none; resize: none;" spellcheck="false"></textarea>
+      </div>
+
+      <div style="flex: 1; display: flex; flex-direction: column; background: white; border-radius: 8px; overflow: hidden; box-shadow: var(--shadow-md);">
+        <div style="padding: 8px 12px; background: #f8fafc; color: #64748b; font-size: 0.8rem; font-family: monospace; border-bottom: 1px solid #e2e8f0;">
+          Live Preview
+        </div>
+        <iframe id="htmlPreviewFrame" style="flex: 1; width: 100%; height: 100%; border: none;"></iframe>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script type="module" src="js/app.js"></script>
+</body>
+</html>

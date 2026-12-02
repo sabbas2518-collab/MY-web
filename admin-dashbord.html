@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Master Dashboard</title>
+
+    <!-- Google Font -->
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Source+Sans+Pro:300,400,400i,700&display=fallback">
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css">
+    <!-- Theme style (AdminLTE 3) -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/admin-lte@3.2/dist/css/adminlte.min.css">
+    
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="css/adminlte-custom.css">
+</head>
+
+<body class="sidebar-mini layout-fixed sidebar-closed sidebar-collapse" style="height: auto;">
+    
+    <div class="wrapper">
+        <!-- Navbar -->
+        <nav class="main-header navbar navbar-expand navbar-white navbar-light">
+            <ul class="navbar-nav">
+                <li class="nav-item">
+                    <a class="nav-link" data-widget="pushmenu" href="#" role="button"><i class="fas fa-bars"></i></a>
+                </li>
+            </ul>
+            <ul class="navbar-nav ml-auto">
+                <li class="nav-item">
+                    <a class="nav-link" href="#" role="button">
+                        <div class="person-info d-flex align-items-center mt-n3">
+                            <img loading="lazy" class="person-picture rounded-circle" src="https://i.pravatar.cc/150?u=bluetiger70" alt="User" height="30" width="30">
+                            <div class="ml-2">
+                                <span class="d-block">Tariq70</span>
+                                <span class="text-muted">$96.32</span>
+                            </div>
+                        </div>
+                    </a>
+                </li>
+            </ul>
+        </nav>
+
+        <!-- Main Sidebar Container -->
+        <aside class="main-sidebar sidebar-dark-indigo elevation-4">
+            <a href="/" class="brand-link">
+                <img loading="lazy" src="https://dummyimage.com/160x160/000/fff.png&text=XYZ" alt="XYZ" class="brand-image img-circle elevation-3" style="opacity: .8">
+                <span class="brand-text font-weight-light">Master Dashboard</span>
+            </a>
+
+            <div class="sidebar">
+                <nav class="mt-2">
+                    <ul class="nav nav-pills nav-sidebar flex-column" id="sidebarMenu" role="menu">
+                        <li class="nav-item">
+                            <a href="admin-dashboard.html" class="nav-link active">
+                                <i class="nav-icon fas fa-th-large"></i>
+                                <p>Dashboard</p>
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a href="index.html" class="nav-link text-warning">
+                                <i class="nav-icon fas fa-file-signature"></i>
+                                <p>Label Generator</p>
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a href="#" class="nav-link">
+                                <i class="nav-icon fas fa-tag"></i>
+                                <p>Order Label</p>
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a href="#" class="nav-link">
+                                <i class="nav-icon fas fa-history"></i>
+                                <p>Orders History</p>
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link text-danger" href="#" onclick="alert('Logout clicked!');">
+                                <i class="nav-icon fas fa-sign-out-alt"></i>
+                                <p>Logout</p>
+                            </a>
+                        </li>
+                    </ul>
+                </nav>
+            </div>
+        </aside>
+
+        <!-- Content Wrapper -->
+        <div class="content-wrapper" style="min-height: 1199.33px;">
+            <section class="content-header">
+                <div class="container-fluid">
+                    <div class="row mb-2">
+                        <div class="col-sm-6">
+                            <h1>Tariq70's Dashboard</h1>
+                        </div>
+                        <div class="col-sm-6">
+                            <ol class="breadcrumb float-sm-right">
+                                <li class="breadcrumb-item"><a href="#">Home</a></li>
+                                <li class="breadcrumb-item active">My Dashboard</li>
+                            </ol>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <section class="content">
+                <div class="container-fluid">
+                    
+                    <!-- Stat Boxes -->
+                    <div class="row">
+                        <div class="col-lg-4 col-md-6 mb-4">
+                            <div class="small-box text-white shadow-lg" style="background: linear-gradient(135deg, #330066, #0066ff); border-radius: 15px; overflow: hidden;">
+                                <div class="inner">
+                                    <h3>0</h3>
+                                    <p class="font-weight-bold">Today Labels</p>
+                                </div>
+                                <div class="icon">
+                                    <i class="fa fa-calendar-day" style="opacity: 0.8"></i>
+                                </div>
+                                <a href="#" class="small-box-footer text-white font-weight-bold" style="background: rgba(255, 255, 255, 0.15);">
+                                    More info <i class="fas fa-arrow-circle-right ml-1"></i>
+                                </a>
+                            </div>
+                        </div>
+                        
+                        <div class="col-lg-4 col-md-6 mb-4">
+                            <div class="small-box text-white shadow-lg" style="background: linear-gradient(135deg, #0066ff, #33ccff); border-radius: 15px; overflow: hidden;">
+                                <div class="inner">
+                                    <h3>0</h3>
+                                    <p class="font-weight-bold">Yesterday Labels</p>
+                                </div>
+                                <div class="icon">
+                                    <i class="fa fa-calendar-check" style="opacity: 0.8"></i>
+                                </div>
+                                <a href="#" class="small-box-footer text-white font-weight-bold" style="background: rgba(255, 255, 255, 0.15);">
+                                    More info <i class="fas fa-arrow-circle-right ml-1"></i>
+                                </a>
+                            </div>
+                        </div>
+                        
+                        <div class="col-lg-4 col-md-12 mb-4">
+                            <div class="small-box text-white shadow-lg" style="background: linear-gradient(135deg, #0066ff, #33ccff); border-radius: 15px; overflow: hidden;">
+                                <div class="inner">
+                                    <h3 id="server-time">Loading...</h3>
+                                    <p class="font-weight-bold">Today's Date (PST)</p>
+                                </div>
+                                <div class="icon">
+                                    <i class="far fa-clock" style="opacity: 0.8"></i>
+                                </div>
+                                <a href="#" class="small-box-footer text-white font-weight-bold" style="background: rgba(255, 255, 255, 0.15);">
+                                    More info <i class="fas fa-arrow-circle-right ml-1"></i>
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Account Cards -->
+                    <div class="row">
+                        <div class="col-md-6 mb-4">
+                            <div class="card account-card">
+                                <div class="card-header h4 m-0 font-weight-light">
+                                    <i class="fa fa-user-circle mr-2"></i> My Account
+                                </div>
+                                <div class="card-body p-4">
+                                    <div class="info-item">
+                                        <i class="fa fa-envelope"></i>
+                                        <div>
+                                            <span class="d-block font-weight-bold">Username</span>
+                                            <span class="text-muted">bluetiger70</span>
+                                        </div>
+                                    </div>
+                                    <div class="info-item">
+                                        <i class="fa fa-coins"></i>
+                                        <div>
+                                            <span class="d-block font-weight-bold">Balance</span>
+                                            <span class="text-muted">$96.32</span>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="col-md-6 mb-4">
+                            <div class="card deposits-card">
+                                <div class="card-header h4 m-0 font-weight-light">
+                                    <i class="fa fa-wallet mr-2"></i> Recent Deposits
+                                </div>
+                                <ul class="list-group list-group-flush">
+                                    <li class="list-group-item d-flex justify-content-between align-items-center">
+                                        <div>
+                                            <span class="text-balance">$100.00</span>
+                                            <small class="d-block text-muted">11/18/2026 04:56</small>
+                                        </div>
+                                        <i class="fa fa-receipt text-primary"></i>
+                                    </li>
+                                    <li class="list-group-item d-flex justify-content-between align-items-center">
+                                        <div>
+                                            <span class="text-balance">$10.00</span>
+                                            <small class="d-block text-muted">11/16/2026 10:51</small>
+                                        </div>
+                                        <i class="fa fa-receipt text-primary"></i>
+                                    </li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </div>
+        
+        <footer class="main-footer">
+            <div class="float-right d-none d-sm-block">
+                <b>Version</b> 1.0.0
+            </div>
+            <strong>© 2026 <a href="/">Tags Agency</a>.</strong> All rights reserved.
+        </footer>
+    </div>
+
+    <!-- Scripts -->
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@4.6.2/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/admin-lte@3.2/dist/js/adminlte.min.js"></script>
+    
+    <script>
+        // Live update clock
+        setInterval(() => {
+            const pstTime = new Date().toLocaleString("en-US", {
+                timeZone: "America/Los_Angeles"
+            });
+            const timeEl = document.getElementById('server-time');
+            if (timeEl) timeEl.innerText = pstTime;
+        }, 1000);
+    </script>
+</body>
+</html>

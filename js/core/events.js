@@ -1,0 +1,4 @@
+const handlers = new Map();
+export function on(event, fn) { if (!handlers.has(event)) handlers.set(event, new Set()); handlers.get(event).add(fn); return () => handlers.get(event).delete(fn); }
+export function emit(event, payload) { if (!handlers.has(event)) return; handlers.get(event).forEach(fn => { try { fn(payload); } catch (e) { console.error(`[event:${event}]`, e); } }); }
+export const EVENTS = { PDF_MAP_LOADED: 'pdf.map.loaded', PDF_FILL_LOADED: 'pdf.fill.loaded', FIELDS_CHANGED: 'fields.changed', FIELD_SELECTED: 'field.selected', TEMPLATE_LOADED: 'template.loaded', EXCEL_CHANGED: 'excel.changed', MAPPINGS_CHANGED: 'mappings.changed', PAGE_CHANGED: 'page.changed' };

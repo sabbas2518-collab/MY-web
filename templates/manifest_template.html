@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Batch Manifest</title>
+    <style>
+        @page {
+            size: Letter portrait;
+            margin: 15mm;
+        }
+        body {
+            font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif;
+            margin: 0;
+            padding: 0;
+        }
+        .header {
+            text-align: center;
+            margin-bottom: 20px;
+            border-bottom: 2px solid #333;
+            padding-bottom: 10px;
+        }
+        .header h1 {
+            font-size: 20px;
+            margin: 0;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+        .header p {
+            font-size: 12px;
+            color: #666;
+            margin: 5px 0 0 0;
+        }
+        .grid-container {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            grid-template-rows: repeat(5, 1fr);
+            gap: 15px;
+            height: 900px;
+        }
+        .barcode-cell {
+            border: 1px solid #ccc;
+            border-radius: 6px;
+            padding: 10px;
+            text-align: center;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            align-items: center;
+            page-break-inside: avoid;
+            background-color: #fafafa;
+        }
+        .label-number {
+            font-size: 10px;
+            color: #666;
+            font-weight: bold;
+            text-transform: uppercase;
+            margin-bottom: 5px;
+        }
+        .barcode-image {
+            max-width: 100%;
+            max-height: 70px;
+            object-fit: contain;
+        }
+        .tracking-number {
+            font-family: 'Courier New', Courier, monospace;
+            font-size: 12px;
+            font-weight: bold;
+            letter-spacing: 1px;
+            margin-top: 5px;
+        }
+        .order-id {
+            font-size: 10px;
+            color: #333;
+            margin-top: 3px;
+        }
+    </style>
+</head>
+<body>
+
+    {% set ns = namespace(count=0) %}
+    {% set total_pages = (rows | length / 10) | round(0, 'ceil') | int %}
+    
+    {% for page_rows in rows | batch(10) %}
+    
+    <div class="header">
+        <h1>Batch Manifest Summary</h1>
+        <p>Page {{ loop.index }} of {{ total_pages }} — Total Items: {{ rows | length }}</p>
+    </div>
+
+    <div class="grid-container">
+        {% for row in page_rows %}
+        {% set ns.count = ns.count + 1 %}
+        <div class="barcode-cell">
+            <div class="label-number">Label #{{ ns.count }}</div>
+            <img src="{{ row.barcode_base64 }}" class="barcode-image" alt="Barcode">
+            <div class="tracking-number">{{ row.tracking_number }}</div>
+            <div class="order-id">Order: {{ row.order_id }}</div>
+        </div>
+        {% endfor %}
+        
+        <!-- Fill empty cells if the last page has less than 10 items -->
+        {% for i in range(10 - page_rows | length) %}
+        <div class="barcode-cell" style="border: 1px dashed #eee; background: transparent;"></div>
+        {% endfor %}
+    </div>
+    
+    {% if not loop.last %}
+    <div style="page-break-after: always;"></div>
+    {% endif %}
+    {% endfor %}
+
+</body>
+</html>
